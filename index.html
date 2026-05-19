@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Claude Guide — AI Learning Series #09</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;0,6..72,800;1,6..72,400;1,6..72,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/geist-font@1.5.0/dist/fonts/geist-mono/Geist-Mono-Variable.woff2" rel="preload" as="font" type="font/woff2" crossorigin>
+<style>
+  /* ============================================================
+     The Claude Guide — Guide #09
+     Aesthetic: "Scholarly journal × warm computing"
+     Fonts:  Newsreader (display serif) + Manrope (body sans)
+             + Geist Mono (code)
+     Palette: cream paper, deep ink, burnt sienna, moss green
+     ============================================================ */
+
+  @font-face {
+    font-family: 'Geist Mono';
+    src: url('https://cdn.jsdelivr.net/npm/geist-font@1.5.0/dist/fonts/geist-mono/Geist-Mono-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  :root {
+    --bg:           #F5EFE5;
+    --bg-2:         #EFE6D5;
+    --surface:      #FBF7EF;
+    --surface-2:    #FFFFFF;
+    --ink:          #1B1714;
+    --ink-2:        #3D3530;
+    --ink-3:        #5A5048;
+    --muted:        #7A7068;
+    --line:         #E5DCC9;
+    --line-soft:    #EFE7D6;
+    --line-strong:  #D9CCB3;
+
+    --sienna:       #C7693E;    /* primary accent — Anthropic-ish burnt sienna */
+    --sienna-2:     #F5D9C7;
+    --sienna-deep:  #8E4628;
+
+    --moss:         #4A6650;    /* secondary — deep moss green */
+    --moss-2:       #D8E2D6;
+
+    --gold:         #B8861B;
+    --gold-2:       #F5E6B8;
+
+    --plum:         #6E4960;
+    --plum-2:       #E8D6DF;
+
+    --teal:         #2E6F73;
+    --teal-2:       #CFE3E2;
+
+    --shadow-sm:    0 1px 0 rgba(27,23,20,0.04);
+    --shadow:       0 1px 0 rgba(27,23,20,0.04), 0 14px 28px -18px rgba(27,23,20,0.18);
+    --shadow-lg:    0 1px 0 rgba(27,23,20,0.04), 0 30px 60px -28px rgba(27,23,20,0.30);
+    --radius:       12px;
+    --radius-lg:    18px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* faint paper grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(1100px 600px at 8% -10%, rgba(199,105,62,0.07), transparent 60%),
+      radial-gradient(900px 540px at 110% 6%, rgba(74,102,80,0.05), transparent 60%),
+      radial-gradient(700px 400px at 50% 110%, rgba(184,134,27,0.05), transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  h1, h2, h3, h4, h5 {
+    font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    line-height: 1.18;
+    margin: 0 0 0.5em;
+  }
+  h1 { font-size: clamp(40px, 5vw, 64px); font-weight: 500; letter-spacing: -0.022em; }
+  h2 { font-size: clamp(28px, 3vw, 38px); font-weight: 500; letter-spacing: -0.018em; }
+  h3 { font-size: 22px; font-weight: 600; }
+  h4 { font-size: 17px; font-weight: 700; font-family: 'Manrope', sans-serif; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); }
+
+  p { margin: 0 0 1em; color: var(--ink-2); }
+  strong { color: var(--ink); font-weight: 700; }
+  em { color: var(--ink-2); }
+
+  code, pre, .mono {
+    font-family: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+    font-feature-settings: "ss01" on, "ss02" on;
+  }
+  :not(pre) > code {
+    background: var(--bg-2);
+    color: var(--sienna-deep);
+    padding: 1px 7px;
+    border-radius: 5px;
+    font-size: 0.88em;
+    border: 1px solid var(--line);
+  }
+  pre {
+    background: #1B1714;
+    color: #F5EFE5;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin: 14px 0;
+    border: 1px solid #2A2420;
+  }
+  pre .c { color: #8A7E6E; font-style: italic; }
+  pre .k { color: #E89E78; }
+  pre .s { color: #C9D6B3; }
+  pre .n { color: #F5C77F; }
+
+  a { color: var(--sienna-deep); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { color: var(--sienna); }
+
+  /* ============== Top sticky nav ============== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245,239,229,0.92);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .topbar-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 16px 28px 0;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .brand-mark {
+    width: 44px; height: 44px;
+    background: var(--ink);
+    border-radius: 12px;
+    display: grid; place-items: center;
+    color: var(--bg);
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 26px;
+    position: relative;
+    box-shadow: var(--shadow);
+  }
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(245,239,229,0.18);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+  .brand-text { line-height: 1.15; }
+  .brand-text .series {
+    font-size: 10.5px; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .brand-text .title {
+    font-family: 'Newsreader', serif;
+    font-size: 21px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .brand-text .title em { font-style: italic; color: var(--sienna); }
+
+  .tabbar {
+    display: flex; flex-wrap: wrap;
+    gap: 2px;
+    padding-bottom: 0;
+    border-bottom: none;
+    margin-top: 4px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    letter-spacing: 0.01em;
+    padding: 12px 16px 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.12s, border-color 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn .num {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--sienna);
+    font-size: 13px;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--sienna);
+  }
+
+  /* ============== Main layout ============== */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 44px 28px 80px;
+    position: relative;
+    z-index: 1;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fade 0.32s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============== Hero ============== */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 48px;
+    align-items: end;
+    padding-bottom: 36px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .hero .kicker {
+    font-family: 'Manrope', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sienna);
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .hero h1 em {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--sienna);
+  }
+  .hero .lede {
+    font-family: 'Newsreader', serif;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    margin-top: 18px;
+    max-width: 58ch;
+  }
+  .hero-card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .hero-card .label {
+    font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .hero-card ul {
+    margin: 0; padding: 0; list-style: none;
+  }
+  .hero-card li {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 14px;
+  }
+  .hero-card li:last-child { border-bottom: none; }
+  .hero-card li span { color: var(--muted); }
+  .hero-card li strong { font-weight: 600; color: var(--ink); }
+  .hero-card li .mono { font-size: 12.5px; color: var(--ink-2); }
+
+  /* ============== Section primitives ============== */
+  section.block { margin-bottom: 48px; }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--sienna);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: inline-block;
+  }
+  .rule {
+    height: 1px;
+    background: var(--line);
+    margin: 36px 0;
+    border: 0;
+  }
+  .rule-thin {
+    height: 1px;
+    background: var(--line-soft);
+    margin: 22px 0;
+    border: 0;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card + .card { margin-top: 18px; }
+  .card h3 { margin-top: 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+  /* Pull quote / analogy box */
+  .pullbox {
+    background: linear-gradient(180deg, var(--sienna-2) 0%, #FBE6D5 100%);
+    border: 1px solid #EFC7AB;
+    border-left: 4px solid var(--sienna);
+    border-radius: var(--radius);
+    padding: 22px 26px;
+    margin: 22px 0;
+  }
+  .pullbox .label {
+    font-size: 10.5px; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--sienna-deep); font-weight: 700; margin-bottom: 8px;
+  }
+  .pullbox p:last-child { margin-bottom: 0; }
+  .pullbox.moss { background: linear-gradient(180deg, var(--moss-2), #E6EDE3); border-color: #BCC9B6; border-left-color: var(--moss); }
+  .pullbox.moss .label { color: var(--moss); }
+  .pullbox.gold { background: linear-gradient(180deg, var(--gold-2), #FDF1CC); border-color: #E6D08A; border-left-color: var(--gold); }
+  .pullbox.gold .label { color: #6B4F0F; }
+  .pullbox.plum { background: linear-gradient(180deg, var(--plum-2), #F0DEE5); border-color: #D1B5C0; border-left-color: var(--plum); }
+  .pullbox.plum .label { color: var(--plum); }
+  .pullbox.teal { background: linear-gradient(180deg, var(--teal-2), #DDEAE8); border-color: #A8C5C3; border-left-color: var(--teal); }
+  .pullbox.teal .label { color: var(--teal); }
+
+  /* Pills / tags */
+  .pill {
+    display: inline-flex; align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: var(--bg-2);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .pill.sienna { background: var(--sienna-2); color: var(--sienna-deep); border-color: #EFC7AB; }
+  .pill.moss   { background: var(--moss-2);   color: var(--moss);  border-color: #BCC9B6; }
+  .pill.gold   { background: var(--gold-2);   color: #6B4F0F; border-color: #E6D08A; }
+  .pill.plum   { background: var(--plum-2);   color: var(--plum); border-color: #D1B5C0; }
+  .pill.teal   { background: var(--teal-2);   color: var(--teal); border-color: #A8C5C3; }
+
+  /* Tables */
+  table.tbl {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 14.5px;
+  }
+  table.tbl th, table.tbl td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+  }
+  table.tbl th {
+    background: var(--bg-2);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  table.tbl tr:last-child td { border-bottom: none; }
+  table.tbl td.mono { font-family: 'Geist Mono', monospace; font-size: 13px; color: var(--ink-2); }
+
+  /* Stat strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin: 22px 0;
+  }
+  .stat-strip .stat {
+    padding: 18px 20px;
+    border-right: 1px solid var(--line-soft);
+  }
+  .stat-strip .stat:last-child { border-right: none; }
+  .stat-strip .stat .v {
+    font-family: 'Newsreader', serif;
+    font-size: 30px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat-strip .stat .v em { font-style: italic; color: var(--sienna); }
+  .stat-strip .stat .l {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+    margin-top: 8px;
+  }
+
+  /* Model cards */
+  .model-card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 26px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .model-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--sienna);
+  }
+  .model-card.opus::before   { background: linear-gradient(90deg, var(--plum), var(--sienna)); }
+  .model-card.sonnet::before { background: linear-gradient(90deg, var(--sienna), var(--gold)); }
+  .model-card.haiku::before  { background: linear-gradient(90deg, var(--moss), var(--teal)); }
+
+  .model-card .model-name {
+    font-family: 'Newsreader', serif;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.018em;
+  }
+  .model-card .model-name em {
+    font-style: italic;
+    color: var(--sienna);
+    font-weight: 400;
+  }
+  .model-card .model-tagline {
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 4px;
+    font-size: 17px;
+  }
+  .model-card ul.spec {
+    margin: 18px 0 0; padding: 0; list-style: none;
+    font-size: 14px;
+  }
+  .model-card ul.spec li {
+    display: flex; justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .model-card ul.spec li:last-child { border-bottom: none; }
+  .model-card ul.spec li span:first-child { color: var(--muted); }
+  .model-card ul.spec li span:last-child  { color: var(--ink); font-weight: 600; }
+
+  /* Sub-tabs */
+  .sub-tabs {
+    display: flex; flex-wrap: wrap;
+    gap: 6px;
+    margin: 26px 0 18px;
+    padding-bottom: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .sub-tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    padding: 9px 14px 11px;
+    cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition: color 0.12s, border-color 0.12s;
+    margin-bottom: -1px;
+  }
+  .sub-tab-btn:hover { color: var(--ink); }
+  .sub-tab-btn.active {
+    color: var(--ink);
+    border-bottom-color: var(--moss);
+  }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; animation: fade 0.24s ease; }
+
+  /* Diagram */
+  .diagram {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    text-align: center;
+    margin: 18px 0;
+  }
+  .flow {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .flow .node {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .flow .node.accent { background: var(--sienna); color: var(--bg); border-color: var(--sienna-deep); }
+  .flow .arr {
+    color: var(--muted);
+    font-family: 'Geist Mono', monospace;
+    font-size: 14px;
+  }
+
+  /* Token visualizer */
+  .token-strip {
+    display: flex; flex-wrap: wrap; gap: 3px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin: 14px 0;
+    font-family: 'Geist Mono', monospace;
+    font-size: 14px;
+  }
+  .tok {
+    background: var(--bg-2);
+    color: var(--ink-2);
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+  .tok.s1 { background: var(--sienna-2); color: var(--sienna-deep); border-color: #EFC7AB; }
+  .tok.s2 { background: var(--moss-2);   color: var(--moss); border-color: #BCC9B6; }
+  .tok.s3 { background: var(--gold-2);   color: #6B4F0F; border-color: #E6D08A; }
+  .tok.s4 { background: var(--teal-2);   color: var(--teal); border-color: #A8C5C3; }
+  .tok.s5 { background: var(--plum-2);   color: var(--plum); border-color: #D1B5C0; }
+
+  /* Context window bar */
+  .ctx-bar {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 12px 0;
+  }
+  .ctx-bar .ctx-title {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .ctx-bar .ctx-title strong { font-weight: 700; }
+  .ctx-bar .ctx-title .mono { color: var(--muted); font-size: 12.5px; }
+  .ctx-track {
+    height: 18px;
+    background: var(--bg-2);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--line);
+  }
+  .ctx-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sienna), var(--gold));
+    border-radius: 0;
+  }
+
+  /* Accordion (A–Z example) */
+  .az-list { margin: 18px 0; }
+  .az-item {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .az-head {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.12s;
+  }
+  .az-head:hover { background: var(--surface); }
+  .az-step {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: 'Newsreader', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 18px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .az-title {
+    flex: 1;
+    font-family: 'Newsreader', serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .az-tag {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .az-chev {
+    width: 22px; height: 22px;
+    color: var(--muted);
+    transition: transform 0.18s;
+  }
+  .az-item.open .az-chev { transform: rotate(90deg); color: var(--sienna); }
+  .az-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.32s ease;
+  }
+  .az-item.open .az-body { max-height: 4000px; }
+  .az-body-inner {
+    padding: 4px 26px 26px 72px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .az-item.open .az-body-inner { padding-top: 18px; }
+
+  /* Footer */
+  footer {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 28px 60px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13.5px;
+    display: flex; justify-content: space-between; flex-wrap: wrap;
+    gap: 14px;
+  }
+  footer em { font-family: 'Newsreader', serif; font-style: italic; color: var(--sienna); }
+
+  /* Small/responsive */
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: 1fr 1fr; }
+    .stat-strip .stat:nth-child(2) { border-right: none; }
+    .az-body-inner { padding: 4px 18px 18px 18px; }
+    .az-item.open .az-body-inner { padding-top: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============== TOP NAV ============== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div class="brand-text">
+        <div class="series">AI Learning Series &middot; Guide 09</div>
+        <div class="title">The <em>Claude</em> Guide</div>
+      </div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab-btn active" data-tab="welcome"><span class="num">i.</span> Welcome</button>
+      <button class="tab-btn" data-tab="models"><span class="num">ii.</span> The Family</button>
+      <button class="tab-btn" data-tab="tokens"><span class="num">iii.</span> Tokens &amp; Context</button>
+      <button class="tab-btn" data-tab="modes"><span class="num">iv.</span> Modes</button>
+      <button class="tab-btn" data-tab="features"><span class="num">v.</span> Features</button>
+      <button class="tab-btn" data-tab="atlas"><span class="num">vi.</span> Project Atlas</button>
+      <button class="tab-btn" data-tab="prompting"><span class="num">vii.</span> Prompting</button>
+      <button class="tab-btn" data-tab="plans"><span class="num">viii.</span> Plans &amp; Costs</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- =============================================
+     TAB 1 — WELCOME
+     ============================================= -->
+<section id="tab-welcome" class="tab-panel active">
+
+  <div class="hero">
+    <div>
+      <div class="kicker">A field guide to Anthropic&rsquo;s assistant</div>
+      <h1>Meet <em>Claude</em>, the assistant<br>that thinks <em>before</em> it types.</h1>
+      <p class="lede">
+        Claude is an AI assistant built by Anthropic. You can chat with it, give it a folder
+        on your computer, let it write code, or assign it tasks while you&rsquo;re away from
+        your desk. This guide walks you through everything &mdash; the models, the modes,
+        the features &mdash; in plain English, with a worked example along the way.
+      </p>
+    </div>
+
+    <aside class="hero-card">
+      <div class="label">At a glance</div>
+      <ul>
+        <li><span>Maker</span><strong>Anthropic</strong></li>
+        <li><span>Founded</span><strong>2021, San Francisco</strong></li>
+        <li><span>Top models</span><strong>Opus &middot; Sonnet &middot; Haiku</strong></li>
+        <li><span>Modes</span><strong>Chat &middot; Cowork &middot; Code</strong></li>
+        <li><span>Free tier</span><strong>Yes</strong></li>
+        <li><span>Paid plans</span><strong>Pro, Max, Team, Enterprise</strong></li>
+        <li><span>Mobile apps</span><strong>iOS &amp; Android</strong></li>
+        <li><span>Desktop apps</span><strong>macOS &amp; Windows</strong></li>
+      </ul>
+    </aside>
+  </div>
+
+  <section class="block">
+    <span class="eyebrow">01 &mdash; The Plain-English Pitch</span>
+    <h2>What Claude actually <em>is</em>.</h2>
+    <p>
+      Claude is a <strong>Large Language Model</strong> &mdash; software that has read an
+      enormous amount of human writing and learned the statistical patterns of how words,
+      sentences and ideas fit together. When you type something to it, it predicts the
+      most useful next set of words, one token at a time. That&rsquo;s the same broad
+      machinery behind ChatGPT and Gemini, but Anthropic builds Claude with a particular
+      emphasis on being <strong>helpful, harmless and honest</strong> &mdash; the company
+      calls its approach <em>Constitutional AI</em>.
+    </p>
+
+    <div class="pullbox">
+      <div class="label">Analogy</div>
+      <p>
+        If a search engine is a <strong>librarian who points</strong> at a book, Claude is
+        a <strong>research assistant who reads the book</strong>, takes notes, and writes
+        you a draft. You don&rsquo;t go fetch the information &mdash; you delegate the
+        thinking.
+      </p>
+    </div>
+
+    <p>
+      What makes Claude interesting in 2026 isn&rsquo;t just that it can hold a conversation.
+      It&rsquo;s that you can now give it a <em>job</em>. You can drop it into a folder on
+      your computer, give it tools (a web browser, a spreadsheet, your email), and it will
+      go off and complete a multi-step task &mdash; reading files, writing files, asking
+      you questions when it&rsquo;s stuck. The chat box is just one entry point.
+    </p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="block">
+    <span class="eyebrow">02 &mdash; The Three Doors</span>
+    <h2>Three ways to use Claude.</h2>
+    <p>
+      Most people only ever see the chat window. But Claude actually comes in three flavours,
+      each suited to a different kind of work. They share the same underlying brain &mdash;
+      the difference is what <em>tools</em> and <em>environment</em> Claude has access to.
+    </p>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="pill sienna">Mode 1</span>
+        <h3 style="margin-top:12px">Chat</h3>
+        <p style="font-size:14.5px">
+          The classic conversation window on <code>claude.ai</code> or the mobile app.
+          Best for questions, writing, brainstorming, learning. No files, no installs.
+        </p>
+      </div>
+      <div class="card">
+        <span class="pill moss">Mode 2</span>
+        <h3 style="margin-top:12px">Cowork</h3>
+        <p style="font-size:14.5px">
+          A mode inside the desktop app where Claude can read and write files in a folder
+          you pick. Built for knowledge work &mdash; drafting reports, organising data,
+          building spreadsheets &mdash; not coding.
+        </p>
+      </div>
+      <div class="card">
+        <span class="pill teal">Mode 3</span>
+        <h3 style="margin-top:12px">Code</h3>
+        <p style="font-size:14.5px">
+          A command-line tool for developers. Lives in your terminal, sees your whole
+          repo, runs commands, edits files, runs tests &mdash; a full pair-programming
+          agent.
+        </p>
+      </div>
+    </div>
+
+    <div class="pullbox moss">
+      <div class="label">Mental model</div>
+      <p>
+        Same brain, different hands. <strong>Chat</strong> has no hands &mdash; it can only
+        talk. <strong>Cowork</strong> has hands for your files and apps. <strong>Code</strong>
+        has hands for your code, your terminal, and your tests.
+      </p>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="block">
+    <span class="eyebrow">03 &mdash; By The Numbers</span>
+    <h2>The 2026 lineup, at a glance.</h2>
+
+    <div class="stat-strip">
+      <div class="stat"><div class="v">3</div><div class="l">Model tiers</div></div>
+      <div class="stat"><div class="v">200<em>K</em></div><div class="l">Default context tokens</div></div>
+      <div class="stat"><div class="v">1<em>M</em></div><div class="l">Max context (enterprise)</div></div>
+      <div class="stat"><div class="v">$20<em>/mo</em></div><div class="l">Pro plan starting</div></div>
+    </div>
+
+    <p>
+      Each number above corresponds to a real concept in this guide. The three model tiers
+      (Opus, Sonnet, Haiku) are explained on the next tab. The token figures are explained
+      after that. The plans come at the very end. Take your time.
+    </p>
+  </section>
+
+  <div class="rule"></div>
+
+  <section class="block">
+    <span class="eyebrow">04 &mdash; Who&rsquo;s This Guide For</span>
+    <h2>How to read this guide.</h2>
+    <p>
+      Each tab is self-contained. If you only care about the models, jump to
+      <strong>The Family</strong>. If you&rsquo;re here to understand how Claude reads
+      a 200-page PDF, the <strong>Tokens &amp; Context</strong> tab is what you want.
+      The <strong>Project Atlas</strong> tab is a worked example &mdash; a fictional
+      solo founder building a travel-planning startup &mdash; that ties every concept
+      together with a single story arc.
+    </p>
+    <p>
+      Where Claude has multiple products competing for the same job, the guide is honest
+      about the trade-offs &mdash; cost, speed, privacy, lock-in. No hype.
+    </p>
+  </section>
+</section>
+
+<!-- =============================================
+     TAB 2 — THE FAMILY (Models)
+     ============================================= -->
+<section id="tab-models" class="tab-panel">
+
+  <span class="eyebrow">Chapter II</span>
+  <h1>The <em>family</em> of models.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    Anthropic ships Claude in three sizes &mdash; Opus, Sonnet, and Haiku &mdash;
+    named after literary forms of increasing brevity. Picking the right one is the
+    single biggest lever you have over cost and speed.
+  </p>
+
+  <div class="pullbox plum" style="margin-top:32px">
+    <div class="label">The naming logic</div>
+    <p>
+      An <strong>opus</strong> is a major work &mdash; long, deliberate, the heaviest lift.
+      A <strong>sonnet</strong> is 14 careful lines &mdash; balanced, the workhorse format.
+      A <strong>haiku</strong> is 17 syllables &mdash; tiny, fast, instant.
+      Anthropic uses the names to telegraph what each model is for: <em>deepest</em>,
+      <em>balanced</em>, <em>fastest</em>.
+    </p>
+  </div>
+
+  <h2 style="margin-top:48px">The three tiers, side by side.</h2>
+
+  <div class="grid-3">
+    <div class="model-card opus">
+      <div class="model-name"><em>Opus</em></div>
+      <div class="model-tagline">the deep thinker</div>
+      <p style="margin-top:14px; font-size:14.5px;">
+        The flagship. Use Opus when the work needs <strong>reasoning</strong>, not just
+        recall &mdash; legal analysis, multi-step agents, complex code, research synthesis.
+        Slowest and most expensive.
+      </p>
+      <ul class="spec">
+        <li><span>Best for</span><span>Hard reasoning</span></li>
+        <li><span>Speed</span><span>Slowest</span></li>
+        <li><span>Cost</span><span>$$$$</span></li>
+        <li><span>Current ID</span><span style="font-family:'Geist Mono',monospace; font-size:12px;">opus-4-6</span></li>
+      </ul>
+    </div>
+
+    <div class="model-card sonnet">
+      <div class="model-name"><em>Sonnet</em></div>
+      <div class="model-tagline">the workhorse</div>
+      <p style="margin-top:14px; font-size:14.5px;">
+        The default for most paid plans. Excellent reasoning at a fraction of Opus&rsquo;s
+        cost. If you&rsquo;re not sure which model to use, the answer is Sonnet. It powers
+        most production apps and the default desktop experience.
+      </p>
+      <ul class="spec">
+        <li><span>Best for</span><span>Most everyday work</span></li>
+        <li><span>Speed</span><span>Fast</span></li>
+        <li><span>Cost</span><span>$$</span></li>
+        <li><span>Current ID</span><span style="font-family:'Geist Mono',monospace; font-size:12px;">sonnet-4-6</span></li>
+      </ul>
+    </div>
+
+    <div class="model-card haiku">
+      <div class="model-name"><em>Haiku</em></div>
+      <div class="model-tagline">the sprinter</div>
+      <p style="margin-top:14px; font-size:14.5px;">
+        Tiny and quick. Optimised for high-volume, latency-sensitive jobs &mdash;
+        classifying tickets, extracting fields from documents, autocompleting,
+        chat-style assistants where you need an answer in milliseconds.
+      </p>
+      <ul class="spec">
+        <li><span>Best for</span><span>Fast, simple jobs</span></li>
+        <li><span>Speed</span><span>Fastest</span></li>
+        <li><span>Cost</span><span>$</span></li>
+        <li><span>Current ID</span><span style="font-family:'Geist Mono',monospace; font-size:12px;">haiku-4-5</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>How to pick a model.</h2>
+  <p>
+    The trade-off is real but it&rsquo;s not subtle. Bigger models cost more per word
+    of input/output and respond more slowly &mdash; but they reason better, hallucinate
+    less, and follow long, fiddly instructions more faithfully. A quick heuristic:
+  </p>
+
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>If your task is&hellip;</th>
+        <th>Reach for</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Drafting a complex legal letter</td>
+        <td><strong>Opus</strong></td>
+        <td>Needs careful structure, precision, low tolerance for mistakes.</td>
+      </tr>
+      <tr>
+        <td>Writing an article from notes</td>
+        <td><strong>Sonnet</strong></td>
+        <td>Great prose, fast enough, much cheaper than Opus.</td>
+      </tr>
+      <tr>
+        <td>Summarising a long meeting transcript</td>
+        <td><strong>Sonnet</strong> or <strong>Haiku</strong></td>
+        <td>Sonnet for nuance; Haiku if you&rsquo;ll do 500 of them per day.</td>
+      </tr>
+      <tr>
+        <td>Tagging support tickets in production</td>
+        <td><strong>Haiku</strong></td>
+        <td>Volume + latency matter; the task is simple classification.</td>
+      </tr>
+      <tr>
+        <td>An agent that plans &amp; executes a 20-step task</td>
+        <td><strong>Opus</strong></td>
+        <td>Long horizons need strong reasoning &mdash; small mistakes compound.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pullbox gold">
+    <div class="label">Cost analogy</div>
+    <p>
+      Think of it like hiring. <strong>Opus</strong> is a senior consultant: expensive
+      per hour, but you give them the hard problems. <strong>Sonnet</strong> is a strong
+      generalist on your team: handles 80% of the work. <strong>Haiku</strong> is
+      automated triage: brilliant at the repetitive 5,000-tickets-a-day stuff that would
+      bury a person.
+    </p>
+  </div>
+
+  <h3 style="margin-top:32px">A note on version numbers</h3>
+  <p>
+    You&rsquo;ll see model IDs like <code>claude-opus-4-6</code> or <code>claude-sonnet-4-6</code>.
+    The number is roughly the generation. Anthropic ships meaningful upgrades multiple times
+    a year &mdash; a Sonnet 4.6 is dramatically more capable than a Sonnet 3.5 from a year earlier.
+    For most users in the chat or desktop app, this happens silently in the background: the
+    app just gets better. Developers calling the API have to update the model string themselves.
+  </p>
+
+</section>
+
+<!-- =============================================
+     TAB 3 — TOKENS & CONTEXT
+     ============================================= -->
+<section id="tab-tokens" class="tab-panel">
+
+  <span class="eyebrow">Chapter III</span>
+  <h1>Tokens &amp; the <em>context window</em>.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    Everything about cost, speed, and memory in Claude comes down to two ideas:
+    <em>tokens</em> (the unit Claude reads in) and <em>the context window</em>
+    (how many tokens it can hold in its head at once). Master these and the rest of
+    Claude becomes obvious.
+  </p>
+
+  <h2 style="margin-top:36px">What is a token?</h2>
+  <p>
+    A token is a chunk of text &mdash; usually a short word, a piece of a longer word,
+    or a punctuation mark. Claude doesn&rsquo;t read letters or whole sentences. It reads
+    tokens. As a rough rule:
+  </p>
+
+  <div class="stat-strip">
+    <div class="stat"><div class="v">~4</div><div class="l">characters per token</div></div>
+    <div class="stat"><div class="v">~0.75</div><div class="l">words per token</div></div>
+    <div class="stat"><div class="v">~750</div><div class="l">words per 1,000 tokens</div></div>
+    <div class="stat"><div class="v">~500<em>k</em></div><div class="l">tokens in a novel</div></div>
+  </div>
+
+  <h3>See it for yourself</h3>
+  <p>
+    Here&rsquo;s the sentence &ldquo;Claude is a thoughtful research assistant.&rdquo;
+    broken into tokens, the way the model actually sees it. Each coloured chip is
+    one token:
+  </p>
+
+  <div class="token-strip">
+    <span class="tok s1">Claude</span>
+    <span class="tok s2"> is</span>
+    <span class="tok s3"> a</span>
+    <span class="tok s4"> thought</span>
+    <span class="tok s4">ful</span>
+    <span class="tok s5"> research</span>
+    <span class="tok s1"> assistant</span>
+    <span class="tok">.</span>
+  </div>
+
+  <p>
+    Notice <em>thoughtful</em> was split in two pieces. Common words tend to be one
+    token. Rare words, technical jargon and made-up names get chopped into smaller
+    fragments. Whitespace usually rides with the next word.
+  </p>
+
+  <div class="pullbox">
+    <div class="label">Why this matters</div>
+    <p>
+      You pay per token &mdash; both for what you send <strong>in</strong> and what
+      Claude sends <strong>out</strong>. A 50-page PDF is roughly 25,000 tokens. A
+      novel is roughly 500,000. If a coding task makes Claude read 20 files, that
+      can easily be 80,000 tokens before Claude has typed a single word of its reply.
+    </p>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>The context window: Claude&rsquo;s working memory.</h2>
+  <p>
+    Every conversation has a maximum number of tokens that can be in play at once
+    &mdash; your prompt, the files attached, the conversation history so far, and
+    Claude&rsquo;s reply. That total budget is called the <strong>context window</strong>.
+    Think of it as the size of Claude&rsquo;s desk: anything that doesn&rsquo;t fit on
+    the desk has to be left in another room and re-fetched.
+  </p>
+
+  <div class="ctx-bar">
+    <div class="ctx-title"><strong>200K tokens &mdash; standard paid context</strong> <span class="mono">~150,000 words &middot; ~500 pages</span></div>
+    <div class="ctx-track"><div class="ctx-fill" style="width:20%"></div></div>
+  </div>
+  <div class="ctx-bar">
+    <div class="ctx-title"><strong>500K tokens &mdash; long-context API</strong> <span class="mono">~375,000 words &middot; ~1,250 pages</span></div>
+    <div class="ctx-track"><div class="ctx-fill" style="width:50%"></div></div>
+  </div>
+  <div class="ctx-bar">
+    <div class="ctx-title"><strong>1M tokens &mdash; enterprise/extended</strong> <span class="mono">~750,000 words &middot; ~2,500 pages</span></div>
+    <div class="ctx-track"><div class="ctx-fill" style="width:100%"></div></div>
+  </div>
+
+  <p>
+    A 200K window means Claude can hold something like the entire <em>Harry Potter and
+    the Philosopher&rsquo;s Stone</em> on its desk and still have room to discuss it
+    with you. That&rsquo;s a lot &mdash; but it&rsquo;s not infinite.
+  </p>
+
+  <div class="pullbox moss">
+    <div class="label">Analogy &mdash; the desk</div>
+    <p>
+      Imagine a researcher with a finite desk. Every page you slide onto the desk
+      pushes another page off the edge. The context window is the desk. Tokens are
+      the pages. When you ask Claude about &ldquo;the email from earlier&rdquo; in
+      a 6-hour-long chat, it&rsquo;s checking the desk &mdash; if the email got
+      pushed off, Claude has forgotten it.
+    </p>
+  </div>
+
+  <h3>What happens when you run out?</h3>
+  <p>
+    Three things, depending on the product:
+  </p>
+  <ol>
+    <li style="margin-bottom:8px"><strong>The app warns you.</strong> The web and desktop chat will tell you the conversation is getting long and suggest starting a fresh one or summarising.</li>
+    <li style="margin-bottom:8px"><strong>The oldest turns get dropped.</strong> Some products silently &ldquo;forget&rdquo; the earliest part of the conversation to keep the most recent parts in scope.</li>
+    <li><strong>The API simply errors.</strong> If you&rsquo;re calling Claude programmatically and exceed the window, the request fails &mdash; you have to trim the input yourself.</li>
+  </ol>
+
+  <h3 style="margin-top:24px">Three habits that save tokens (and money)</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4 style="color:var(--sienna-deep)">Be specific</h4>
+      <p style="font-size:14.5px; margin:0">
+        &ldquo;Summarise this in 3 bullet points&rdquo; uses far fewer output tokens
+        than &ldquo;Tell me about this.&rdquo; You pay for verbosity you didn&rsquo;t ask for.
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--moss)">Attach, don&rsquo;t paste twice</h4>
+      <p style="font-size:14.5px; margin:0">
+        If you uploaded a file already, don&rsquo;t re-paste its contents in a follow-up
+        message. Claude can still see the file in the conversation.
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--teal)">Start fresh chats</h4>
+      <p style="font-size:14.5px; margin:0">
+        A new conversation has a new, empty window. Long-running threads carry every
+        previous turn forward and eat your budget.
+      </p>
+    </div>
+  </div>
+
+</section>
+
+<!-- =============================================
+     TAB 4 — MODES (with sub-tabs)
+     ============================================= -->
+<section id="tab-modes" class="tab-panel">
+
+  <span class="eyebrow">Chapter IV</span>
+  <h1>The three <em>modes</em>: Chat, Cowork, Code.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    Same Claude, three different bodies. Each mode gives Claude a different set of tools
+    and access &mdash; from no access at all (Chat) to your entire codebase plus terminal
+    (Code). Picking the right mode for the job matters more than picking the right model.
+  </p>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" data-sub="chat">Chat</button>
+    <button class="sub-tab-btn" data-sub="cowork">Cowork</button>
+    <button class="sub-tab-btn" data-sub="code">Code</button>
+    <button class="sub-tab-btn" data-sub="compare">Compare</button>
+  </div>
+
+  <!-- SUB: CHAT -->
+  <div id="sub-chat" class="sub-panel active">
+    <h2>Chat &mdash; the conversation window.</h2>
+    <p>
+      Chat is what most people think of when they say &ldquo;ChatGPT&rdquo; or
+      &ldquo;Claude&rdquo;. You open <code>claude.ai</code> in a browser (or the mobile
+      app), type a message, get a reply. No installs, no permissions, nothing to
+      configure. It&rsquo;s where everyone should start.
+    </p>
+
+    <h3>What it&rsquo;s good for</h3>
+    <ul>
+      <li style="margin-bottom:6px"><strong>Questions and explanations</strong> &mdash; from history to physics to legal jargon.</li>
+      <li style="margin-bottom:6px"><strong>Writing</strong> &mdash; emails, essays, captions, cover letters, edits.</li>
+      <li style="margin-bottom:6px"><strong>Brainstorming</strong> &mdash; product names, gift ideas, talk outlines.</li>
+      <li style="margin-bottom:6px"><strong>Single-file analysis</strong> &mdash; upload a PDF, image, or spreadsheet and ask about it.</li>
+      <li><strong>Quick code snippets</strong> &mdash; explain this regex, debug this 30-line script.</li>
+    </ul>
+
+    <h3>What it can&rsquo;t do</h3>
+    <p>
+      Chat can&rsquo;t reach out to your computer. It can&rsquo;t open a folder, run a
+      shell command, or edit a file in place. Anything you want Claude to act on, you
+      have to paste in &mdash; and anything it produces, you have to copy out. For longer,
+      multi-file work, that copy-paste tax becomes painful fast. That&rsquo;s exactly the
+      problem Cowork and Code solve.
+    </p>
+
+    <div class="pullbox teal">
+      <div class="label">Hidden powers inside chat</div>
+      <p>
+        Even &ldquo;just&rdquo; chat has serious capabilities you might not know about:
+        <strong>Artifacts</strong> (rich live previews of code, charts, documents in a
+        side panel), <strong>Projects</strong> (a shared bucket of files and instructions
+        for related conversations), <strong>Connectors</strong> (link Gmail, Google Drive,
+        GitHub, Notion so Claude can fetch live information), and <strong>web search</strong>.
+        We unpack each on the Features tab.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUB: COWORK -->
+  <div id="sub-cowork" class="sub-panel">
+    <h2>Cowork &mdash; Claude with hands.</h2>
+    <p>
+      Cowork is a mode inside the <strong>Claude desktop app</strong> (macOS and Windows).
+      When you turn it on, Claude gets two things it doesn&rsquo;t have in plain chat:
+      a <strong>folder on your computer</strong> it can read and write, and a
+      <strong>sandboxed Linux shell</strong> it can use to run code, manipulate files,
+      analyse data, and produce real deliverables.
+    </p>
+
+    <div class="diagram">
+      <div class="flow">
+        <span class="node">You</span><span class="arr">&rarr;</span>
+        <span class="node accent">Claude (Cowork)</span><span class="arr">&rarr;</span>
+        <span class="node">Folder you picked</span>
+      </div>
+      <div class="flow" style="margin-top:10px">
+        <span class="node">+ Sandboxed Linux shell</span>
+        <span class="arr">&middot;</span>
+        <span class="node">+ Skills</span>
+        <span class="arr">&middot;</span>
+        <span class="node">+ Connectors</span>
+      </div>
+    </div>
+
+    <p>
+      Crucially, Cowork is built for <strong>knowledge work, not coding</strong>. The
+      people Anthropic designed it for are analysts, marketers, founders, researchers
+      &mdash; anyone who lives in Word, Excel, PowerPoint, PDFs, Google Drive. You
+      describe what you want, point Claude at a folder, and it produces real files.
+    </p>
+
+    <h3>What kinds of jobs it&rsquo;s built for</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Documents &amp; reports</h4>
+        <p style="margin:0; font-size:14.5px">
+          &ldquo;Read these five customer interview transcripts and write a 3-page
+          insights memo as a Word doc.&rdquo;
+        </p>
+      </div>
+      <div class="card">
+        <h4>Spreadsheets &amp; analysis</h4>
+        <p style="margin:0; font-size:14.5px">
+          &ldquo;Clean this messy CSV, pivot it by month, and produce an Excel file
+          with a chart.&rdquo;
+        </p>
+      </div>
+      <div class="card">
+        <h4>Slide decks</h4>
+        <p style="margin:0; font-size:14.5px">
+          &ldquo;Turn this product brief into a 10-slide investor-ready PowerPoint.&rdquo;
+        </p>
+      </div>
+      <div class="card">
+        <h4>File wrangling</h4>
+        <p style="margin:0; font-size:14.5px">
+          &ldquo;Rename every PDF in this folder based on the invoice number on page 1,
+          and move them into subfolders by vendor.&rdquo;
+        </p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px">How Cowork actually runs</h3>
+    <p>
+      Under the hood, Cowork spins up a small isolated Linux environment on your machine.
+      Claude can run Python, install packages, execute shell commands &mdash; but only
+      inside that sandbox and only against the folder you explicitly grant it. It
+      can&rsquo;t see your other files, your browser, or your other apps unless you
+      attach them as connectors.
+    </p>
+
+    <div class="pullbox moss">
+      <div class="label">Permission model</div>
+      <p>
+        Cowork is opt-in per folder. You pick the folder; Claude can read and write
+        only there. Files Claude creates appear in that folder so you can open them
+        in Word, Excel, Finder, or whatever you normally use &mdash; nothing&rsquo;s
+        locked inside Claude.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUB: CODE -->
+  <div id="sub-code" class="sub-panel">
+    <h2>Code &mdash; the developer&rsquo;s pair-programmer.</h2>
+    <p>
+      Claude Code is a <strong>command-line tool</strong> for software developers. You
+      install it once (<code>npm install -g @anthropic-ai/claude-code</code> or similar),
+      <code>cd</code> into a project, type <code>claude</code>, and now Claude can see
+      your whole repo, run your build, edit files, run tests, search the codebase, and
+      open pull requests. It&rsquo;s a paired-down terminal agent built specifically for
+      coding work.
+    </p>
+
+    <h3>What makes Code different from Cowork</h3>
+    <table class="tbl">
+      <thead>
+        <tr><th>Cowork</th><th>Code</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Lives in the desktop app, with a chat UI.</td>
+          <td>Lives in your terminal, with a CLI UI.</td>
+        </tr>
+        <tr>
+          <td>Optimised for documents, spreadsheets, slides.</td>
+          <td>Optimised for source code, tests, git, build tools.</td>
+        </tr>
+        <tr>
+          <td>Connectors for Drive, Gmail, Slack, etc.</td>
+          <td>Hooks, sub-agents, plugins, MCP servers.</td>
+        </tr>
+        <tr>
+          <td>One folder at a time.</td>
+          <td>A whole repo (or several, via worktrees).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>A flavour of what working with Code looks like</h3>
+    <pre><span class="c"># in your project root</span>
+$ claude
+<span class="k">&gt;</span> add a /healthcheck endpoint to the express server,
+  write a test for it, then run the full test suite.
+
+<span class="c">[Claude opens server.js, reads the existing routes,</span>
+<span class="c"> creates the new endpoint, writes routes.test.js,</span>
+<span class="c"> runs `npm test`, reports back]</span>
+
+<span class="k">&gt;</span> the test failed because supertest isn&rsquo;t installed.
+  install it as a dev dependency and re-run.
+
+<span class="c">[Claude runs `npm i -D supertest`, re-runs tests, all green]</span>
+
+<span class="k">&gt;</span> commit with a clean message and open a PR to main.
+</pre>
+
+    <h3>Power features in Claude Code</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Sub-agents</h4>
+        <p style="font-size:14.5px; margin:0">
+          Specialised mini-Claudes you can call &mdash; e.g. a <em>code-reviewer</em> agent
+          or an <em>explore</em> agent to search the codebase. They have their own scoped
+          tool access and don&rsquo;t pollute the main conversation.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Hooks</h4>
+        <p style="font-size:14.5px; margin:0">
+          Shell commands that fire automatically at lifecycle points &mdash; before a tool
+          call, after a write, on session start. Used for things like &ldquo;always run
+          the formatter after Claude edits a file.&rdquo;
+        </p>
+      </div>
+      <div class="card">
+        <h4>Plugins &amp; MCP</h4>
+        <p style="font-size:14.5px; margin:0">
+          Drop-in capability packs &mdash; new tools, integrations, slash commands &mdash;
+          installed from a marketplace. MCP (Model Context Protocol) is the open standard
+          they&rsquo;re built on.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Routines</h4>
+        <p style="font-size:14.5px; margin:0">
+          Scheduled Claude Code tasks that run on Anthropic&rsquo;s cloud infrastructure
+          &mdash; so your Mac doesn&rsquo;t need to be awake. Great for nightly audits
+          or weekly dependency updates.
+        </p>
+      </div>
+    </div>
+
+    <div class="pullbox gold">
+      <div class="label">Who Claude Code is really for</div>
+      <p>
+        Anyone comfortable in a terminal. If <code>git status</code> and
+        <code>npm install</code> are part of your day, Claude Code will feel natural and
+        save real hours. If they&rsquo;re not, stick with Cowork &mdash; you&rsquo;ll get
+        most of the same benefits without the learning curve.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUB: COMPARE -->
+  <div id="sub-compare" class="sub-panel">
+    <h2>The three modes, side by side.</h2>
+
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Chat</th>
+          <th>Cowork</th>
+          <th>Code</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Where it runs</strong></td>
+          <td>Web &amp; mobile</td>
+          <td>Desktop app</td>
+          <td>Terminal (CLI)</td>
+        </tr>
+        <tr>
+          <td><strong>Reads files?</strong></td>
+          <td>Only what you upload</td>
+          <td>Yes &mdash; one chosen folder</td>
+          <td>Yes &mdash; whole repo</td>
+        </tr>
+        <tr>
+          <td><strong>Writes files?</strong></td>
+          <td>Via Artifacts (download only)</td>
+          <td>Yes &mdash; to the folder</td>
+          <td>Yes &mdash; to disk + git</td>
+        </tr>
+        <tr>
+          <td><strong>Runs code?</strong></td>
+          <td>No (but can write it)</td>
+          <td>Yes &mdash; sandboxed Linux</td>
+          <td>Yes &mdash; full shell + tests</td>
+        </tr>
+        <tr>
+          <td><strong>Best for</strong></td>
+          <td>Q&amp;A, writing, thinking</td>
+          <td>Docs, slides, spreadsheets, analysis</td>
+          <td>Software development</td>
+        </tr>
+        <tr>
+          <td><strong>Typical user</strong></td>
+          <td>Anyone</td>
+          <td>Knowledge workers</td>
+          <td>Developers</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="pullbox">
+      <div class="label">Rule of thumb</div>
+      <p>
+        If you would normally do the task <em>in your browser or your head</em>,
+        use Chat. If you would normally do it <em>in Word, Excel, PowerPoint,
+        Finder</em>, use Cowork. If you would normally do it <em>in VS Code or
+        the terminal</em>, use Code.
+      </p>
+    </div>
+  </div>
+
+</section>
+
+<!-- =============================================
+     TAB 5 — FEATURES (with sub-tabs)
+     ============================================= -->
+<section id="tab-features" class="tab-panel">
+
+  <span class="eyebrow">Chapter V</span>
+  <h1>The <em>features</em> that make Claude useful.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    The model is the engine; these are the dashboard. Artifacts, Skills, Connectors,
+    Dispatch, Projects and Memory are the features that turn Claude from
+    &ldquo;impressive chatbot&rdquo; into something you actually use every day.
+  </p>
+
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" data-sub="artifacts">Artifacts</button>
+    <button class="sub-tab-btn" data-sub="skills">Skills</button>
+    <button class="sub-tab-btn" data-sub="connectors">Connectors</button>
+    <button class="sub-tab-btn" data-sub="dispatch">Dispatch</button>
+    <button class="sub-tab-btn" data-sub="projects">Projects</button>
+    <button class="sub-tab-btn" data-sub="memory">Memory</button>
+  </div>
+
+  <!-- SUB: ARTIFACTS -->
+  <div id="sub-artifacts" class="sub-panel active">
+    <h2>Artifacts &mdash; live previews in a side panel.</h2>
+    <p>
+      When Claude produces something <em>substantial and standalone</em> &mdash; a
+      working web app, a document, a chart, a data table, a piece of code &mdash; it
+      pops it out of the chat and into a <strong>side panel</strong>. That side panel
+      is an Artifact. It renders the thing live: HTML actually runs, charts actually
+      draw, React components actually mount.
+    </p>
+
+    <h3>What you get inside an Artifact</h3>
+    <ul>
+      <li style="margin-bottom:6px"><strong>HTML &amp; CSS &amp; JS</strong> &mdash; fully interactive single-page apps.</li>
+      <li style="margin-bottom:6px"><strong>React components</strong> &mdash; complete with Tailwind, charts, Lucide icons.</li>
+      <li style="margin-bottom:6px"><strong>Markdown documents</strong> &mdash; long-form writing with proper headings.</li>
+      <li style="margin-bottom:6px"><strong>SVG and Mermaid diagrams</strong> &mdash; flowcharts, architecture diagrams.</li>
+      <li><strong>Code in any language</strong> &mdash; syntax-highlighted, copy-paste-ready.</li>
+    </ul>
+
+    <p>
+      You can iterate on an Artifact: &ldquo;make the chart blue&rdquo;, &ldquo;add a
+      reset button&rdquo;, &ldquo;rewrite the intro to be shorter&rdquo;. Claude edits
+      in place. You can also download or publish the Artifact when it&rsquo;s done.
+    </p>
+
+    <div class="pullbox">
+      <div class="label">Why this is a big deal</div>
+      <p>
+        Without Artifacts, Claude would have to dump 400 lines of code into the chat
+        window and trust you to copy, paste, and run it somewhere. With Artifacts, the
+        thing it built is <em>right there</em>, already working. It turns a chatbot
+        into a build tool.
+      </p>
+    </div>
+
+    <h3>Good prompts that produce great Artifacts</h3>
+    <ul>
+      <li>&ldquo;Build me a single-page mortgage calculator with sliders for amount, rate, and term.&rdquo;</li>
+      <li>&ldquo;Make a quiz app with 10 questions about the periodic table and a score at the end.&rdquo;</li>
+      <li>&ldquo;Turn this sales data into a dashboard with one chart per region.&rdquo;</li>
+      <li>&ldquo;Write a 1,500-word product launch announcement as a Markdown doc.&rdquo;</li>
+    </ul>
+  </div>
+
+  <!-- SUB: SKILLS -->
+  <div id="sub-skills" class="sub-panel">
+    <h2>Skills &mdash; specialist instruction packs.</h2>
+    <p>
+      A Skill is a small folder of instructions that teaches Claude how to do one
+      specific kind of job really well &mdash; like &ldquo;make a Word document&rdquo; or
+      &ldquo;build a PowerPoint deck&rdquo; or &ldquo;extract tables from a PDF&rdquo;.
+      When a task comes in that matches a Skill, Claude loads that Skill&rsquo;s
+      instructions on the fly and follows them.
+    </p>
+
+    <div class="diagram">
+      <div class="flow">
+        <span class="node">Your request</span><span class="arr">&rarr;</span>
+        <span class="node accent">Skill triggers</span><span class="arr">&rarr;</span>
+        <span class="node">Specialist instructions loaded</span><span class="arr">&rarr;</span>
+        <span class="node">Better output</span>
+      </div>
+    </div>
+
+    <h3>Skills that ship with Cowork by default</h3>
+    <div class="grid-3">
+      <div class="card">
+        <span class="pill sienna">docx</span>
+        <p style="font-size:14px; margin:10px 0 0">Creating, editing, and reading Microsoft Word documents &mdash; with proper headings, tables of contents, footers, and styles.</p>
+      </div>
+      <div class="card">
+        <span class="pill moss">xlsx</span>
+        <p style="font-size:14px; margin:10px 0 0">Excel spreadsheets &mdash; data cleaning, formulas, pivot tables, charts, conditional formatting.</p>
+      </div>
+      <div class="card">
+        <span class="pill gold">pptx</span>
+        <p style="font-size:14px; margin:10px 0 0">PowerPoint decks &mdash; layouts, themes, speaker notes, image placement.</p>
+      </div>
+      <div class="card">
+        <span class="pill plum">pdf</span>
+        <p style="font-size:14px; margin:10px 0 0">PDF reading, merging, splitting, OCR, form filling, watermarking.</p>
+      </div>
+      <div class="card">
+        <span class="pill teal">schedule</span>
+        <p style="font-size:14px; margin:10px 0 0">Setting up scheduled tasks that fire on a cron schedule or at a future time.</p>
+      </div>
+      <div class="card">
+        <span class="pill">skill-creator</span>
+        <p style="font-size:14px; margin:10px 0 0">Yes &mdash; there&rsquo;s a Skill for building your own Skills. Recursive in the best way.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px">Why Skills exist (and why they&rsquo;re different from a system prompt)</h3>
+    <p>
+      Claude could in theory just &ldquo;know&rdquo; how to make a Word document. But
+      instructions for every possible job would bloat the prompt and waste tokens on
+      jobs you&rsquo;ll never do. Skills are <strong>lazy-loaded</strong>: the
+      instructions only enter the context when needed. It&rsquo;s like a chef who keeps
+      twenty cookbooks on the shelf but only opens the one for tonight&rsquo;s dish.
+    </p>
+
+    <div class="pullbox plum">
+      <div class="label">Build your own</div>
+      <p>
+        You can write your own Skills &mdash; for your company&rsquo;s brand voice,
+        your internal report templates, your team&rsquo;s legal review checklist. A
+        Skill is just a folder with a <code>SKILL.md</code> file describing when it
+        applies and how to do the job.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUB: CONNECTORS -->
+  <div id="sub-connectors" class="sub-panel">
+    <h2>Connectors &mdash; bringing your data to Claude.</h2>
+    <p>
+      Connectors plug Claude into the apps and data sources you already use. Once
+      you connect, say, Google Drive, Claude can search your files, open them, and
+      cite them &mdash; without you having to upload anything by hand. It works the
+      same for Gmail, GitHub, Notion, Linear, Slack, Asana, Box, Confluence, and a
+      growing catalogue of others.
+    </p>
+
+    <h3>What a connector gets you</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>Read your data on demand</h4>
+        <p style="margin:0; font-size:14.5px">
+          &ldquo;Find every Notion page tagged <em>pricing</em> and summarise the open
+          questions.&rdquo; Claude searches Notion directly &mdash; no exports, no
+          pasting.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Take action in those apps</h4>
+        <p style="margin:0; font-size:14.5px">
+          &ldquo;Create a Linear ticket for each bug in this list and assign it to me.&rdquo;
+          Claude calls the Linear API on your behalf, with the scopes you granted.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Cite real sources</h4>
+        <p style="margin:0; font-size:14.5px">
+          When Claude uses connector data, answers come with links back to the
+          original doc, email, or ticket &mdash; so you can verify it instantly.
+        </p>
+      </div>
+      <div class="card">
+        <h4>Stay fresh</h4>
+        <p style="margin:0; font-size:14.5px">
+          Unlike static files you upload once, connectors pull <em>live</em> data
+          each time. The doc you edited an hour ago is the version Claude sees.
+        </p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px">Popular connector starting points</h3>
+    <table class="tbl">
+      <thead>
+        <tr><th>If you live in&hellip;</th><th>Connect&hellip;</th><th>To&hellip;</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Google Workspace</td><td>Gmail, Drive, Calendar</td><td>Brief yourself, draft replies, search docs</td></tr>
+        <tr><td>Notion / Confluence</td><td>The relevant connector</td><td>Q&amp;A across your wiki, draft new pages</td></tr>
+        <tr><td>GitHub / GitLab</td><td>The repo connector</td><td>Review PRs, summarise issues, code Q&amp;A</td></tr>
+        <tr><td>Slack</td><td>Slack connector</td><td>Catch up on threads, find decisions, draft replies</td></tr>
+        <tr><td>Project management</td><td>Linear, Asana, or Jira</td><td>Status updates, ticket creation, sprint summaries</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pullbox teal">
+      <div class="label">Privacy &amp; scope</div>
+      <p>
+        Connectors use OAuth and only see the scopes you grant. You can revoke any
+        connector at any time. Enterprise admins can restrict which connectors users
+        in their organisation can install.
+      </p>
+    </div>
+
+    <h3 style="margin-top:24px">MCP &mdash; the open standard behind it all</h3>
+    <p>
+      Under the hood, connectors are powered by <strong>MCP</strong> (Model Context
+      Protocol), an open spec Anthropic published in 2024 for how AI assistants
+      should talk to external tools. Because it&rsquo;s open, anyone can build a
+      connector for their own product &mdash; and connectors built for Claude also
+      work in other MCP-aware tools.
+    </p>
+  </div>
+
+  <!-- SUB: DISPATCH -->
+  <div id="sub-dispatch" class="sub-panel">
+    <h2>Dispatch &mdash; assign Claude work from your phone.</h2>
+    <p>
+      Dispatch (launched March 2026) is the feature that lets you <strong>message
+      Claude from your phone and have it work on your desktop while you&rsquo;re
+      away</strong>. You scan a QR code in the Cowork section of the desktop app,
+      pair your phone, and your phone becomes a remote control for the Claude that
+      lives on your laptop. The desktop has access to your files, your connectors,
+      and your apps; the phone gives you the assignment interface anywhere.
+    </p>
+
+    <div class="diagram">
+      <div class="flow">
+        <span class="node">Phone (anywhere)</span><span class="arr">&rarr;</span>
+        <span class="node accent">Dispatch</span><span class="arr">&rarr;</span>
+        <span class="node">Desktop Claude</span><span class="arr">&rarr;</span>
+        <span class="node">Your files &amp; apps</span>
+      </div>
+    </div>
+
+    <h3>The two killer use cases</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="color:var(--sienna-deep)">1. The quick pull</h4>
+        <p style="font-size:14.5px; margin:0">
+          You&rsquo;re on the train. &ldquo;Find the contract draft we sent Acme last
+          Tuesday, summarise the open clauses, and package it for the 3pm call.&rdquo;
+          By the time you reach the office, it&rsquo;s ready in your inbox.
+        </p>
+      </div>
+      <div class="card">
+        <h4 style="color:var(--moss)">2. The morning briefing</h4>
+        <p style="font-size:14.5px; margin:0">
+          &ldquo;Each weekday at 7am: check my calendar, my unread email, and my
+          Slack mentions. Send me a 5-bullet summary before my first meeting.&rdquo;
+          Dispatch + a scheduled task &mdash; set once, forever useful.
+        </p>
+      </div>
+    </div>
+
+    <h3>What you need to know</h3>
+    <ul>
+      <li style="margin-bottom:6px">Your <strong>computer needs to stay on</strong> and the Claude desktop app must be running. (There&rsquo;s no Anthropic-side execution for Dispatch.)</li>
+      <li style="margin-bottom:6px">Setup is a <strong>30-second QR scan</strong> &mdash; no command line, no installs beyond the apps you already have.</li>
+      <li style="margin-bottom:6px">All your existing <strong>connectors, Skills, and folder permissions</strong> apply to Dispatch tasks.</li>
+      <li>Available on <strong>Pro and Max</strong> plans on web and mobile.</li>
+    </ul>
+
+    <div class="pullbox gold">
+      <div class="label">A different mental model</div>
+      <p>
+        Chat treats Claude like a friend you message. Dispatch treats Claude like
+        an <strong>assistant who&rsquo;s sitting at your desk</strong> while
+        you&rsquo;re out. You text instructions. Work gets done. You come home to
+        a finished deliverable.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUB: PROJECTS -->
+  <div id="sub-projects" class="sub-panel">
+    <h2>Projects &mdash; a workspace per topic.</h2>
+    <p>
+      A Project is a long-lived workspace that bundles together a set of related
+      conversations, a shared pool of files (&ldquo;Project Knowledge&rdquo;), and a
+      custom system prompt (&ldquo;Project Instructions&rdquo;). Every chat started
+      inside a Project automatically inherits all of that context.
+    </p>
+
+    <h3>What you can put in Project Knowledge</h3>
+    <ul>
+      <li>Reference documents you&rsquo;ll keep coming back to (brand guidelines, API specs, contracts).</li>
+      <li>Long source material (a book draft, a research paper, meeting notes).</li>
+      <li>Examples of the style/format you want Claude to match.</li>
+      <li>Code files, datasets, design tokens &mdash; anything Claude should know about.</li>
+    </ul>
+
+    <h3>Project Instructions are a custom system prompt</h3>
+    <p>
+      These are the rules every chat in this Project follows: &ldquo;Always reply in
+      British English. We use Oxford commas. Don&rsquo;t recommend any vendor not in the
+      approved list. When writing code, prefer TypeScript over JavaScript.&rdquo; You
+      write them once; they apply forever.
+    </p>
+
+    <div class="pullbox moss">
+      <div class="label">When to use Projects</div>
+      <p>
+        Any time you&rsquo;re going to have <strong>more than three conversations on
+        the same topic</strong>. Examples: writing a book, running a podcast, working
+        on a job search, learning a new framework, managing a recurring client &mdash;
+        anywhere context accumulates and you don&rsquo;t want to re-establish it every
+        time.
+      </p>
+    </div>
+  </div>
+
+  <!-- SUB: MEMORY -->
+  <div id="sub-memory" class="sub-panel">
+    <h2>Memory &mdash; what Claude remembers about you.</h2>
+    <p>
+      Memory is opt-in persistent context across conversations. When you turn it on,
+      Claude can save facts it learns about you &mdash; your role, your preferences,
+      your projects, feedback you&rsquo;ve given it &mdash; into a long-running file
+      it consults at the start of future chats. It&rsquo;s the difference between
+      &ldquo;goldfish Claude&rdquo; (forgets everything between sessions) and
+      &ldquo;coworker Claude&rdquo; (remembers what you told it last week).
+    </p>
+
+    <h3>What memory is good at remembering</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>About you</h4>
+        <p style="font-size:14px; margin:0">Your role, your goals, your preferences. &ldquo;You&rsquo;re a product manager learning to code; explain front-end work in terms of backend analogies you already know.&rdquo;</p>
+      </div>
+      <div class="card">
+        <h4>Feedback you&rsquo;ve given</h4>
+        <p style="font-size:14px; margin:0">Corrections (&ldquo;don&rsquo;t do X&rdquo;) and confirmations (&ldquo;yes, exactly that style&rdquo;) &mdash; so Claude doesn&rsquo;t need to be told twice.</p>
+      </div>
+      <div class="card">
+        <h4>Project context</h4>
+        <p style="font-size:14px; margin:0">Who is doing what, by when, and why &mdash; the soft, situational context that isn&rsquo;t in any file.</p>
+      </div>
+      <div class="card">
+        <h4>Pointers</h4>
+        <p style="font-size:14px; margin:0">Where to look for things outside this conversation: &ldquo;Bugs are tracked in Linear project INGEST.&rdquo;</p>
+      </div>
+    </div>
+
+    <h3>What memory won&rsquo;t (and shouldn&rsquo;t) hold</h3>
+    <p>
+      Memory deliberately avoids storing protected attributes (health, religion, etc.),
+      government IDs, passwords, financial account numbers, home addresses, and other
+      sensitive personal information unless you explicitly tell it to remember. You can
+      view, edit, and delete individual memories at any time from settings.
+    </p>
+
+    <div class="pullbox">
+      <div class="label">Memory vs Projects vs Connectors &mdash; how to think about it</div>
+      <p>
+        <strong>Memory</strong> = what Claude knows about <em>you</em>. <br>
+        <strong>Projects</strong> = a shared bag of stuff for one <em>topic</em>. <br>
+        <strong>Connectors</strong> = live access to your <em>systems of record</em>.
+        You&rsquo;ll often use all three together.
+      </p>
+    </div>
+  </div>
+
+</section>
+
+<!-- =============================================
+     TAB 6 — PROJECT ATLAS (A–Z accordion)
+     ============================================= -->
+<section id="tab-atlas" class="tab-panel">
+
+  <span class="eyebrow">Chapter VI &mdash; A Worked Example</span>
+  <h1>Project <em>Atlas</em>: a startup, end-to-end with Claude.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    Meet Maya, a solo founder building <em>Atlas</em> &mdash; an AI-powered travel
+    planner that helps people design slow, deliberate trips. Over the next twelve
+    steps she uses every flavour of Claude to go from idea to soft launch. Each step
+    is a real, recognisable task &mdash; not a marketing screenshot.
+  </p>
+
+  <div class="pullbox">
+    <div class="label">What you&rsquo;ll see in each step</div>
+    <p>
+      Which <em>mode</em> Maya uses (Chat, Cowork, Code or Dispatch), which <em>model</em>
+      she picks (Haiku, Sonnet, Opus), which <em>features</em> apply (Artifacts, Skills,
+      Connectors, Projects, Memory) &mdash; and a short example of the prompt she sends.
+      Click any step to expand it.
+    </p>
+  </div>
+
+  <div class="az-list">
+
+    <div class="az-item open">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">1</div>
+        <div class="az-title">Pressure-test the idea</div>
+        <span class="az-tag">Chat &middot; Sonnet</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya opens <code>claude.ai</code> in her browser and starts a free-form
+          conversation. She doesn&rsquo;t need files or tools yet &mdash; she just
+          needs a thoughtful sparring partner.
+        </p>
+        <p><strong>Prompt:</strong> &ldquo;I&rsquo;m thinking about an AI travel planner
+        focused on slow, deliberate trips for people who hate optimisation. Who&rsquo;s
+        the customer? What are the strongest objections? Roast my pitch.&rdquo;</p>
+        <p>
+          Claude pushes back, surfaces three competitive products she hadn&rsquo;t
+          considered, and asks Maya what specifically &ldquo;slow&rdquo; means to her.
+          Twenty minutes later she has a sharper one-line pitch.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">2</div>
+        <div class="az-title">Set up a Project to hold everything</div>
+        <span class="az-tag">Chat &middot; Projects</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya creates a new Project called <em>Atlas</em>. She uploads three things
+          to Project Knowledge: her one-pager, a list of competitors, and three
+          travel essays she loves stylistically. Then she writes Project Instructions:
+          &ldquo;You are helping me build Atlas. Write in plain, calm prose &mdash;
+          like the essays in Knowledge. British English. Always question vague claims.&rdquo;
+        </p>
+        <p>
+          From now on, every chat she starts inside <em>Atlas</em> will inherit those
+          files and that voice &mdash; she doesn&rsquo;t have to re-state them.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">3</div>
+        <div class="az-title">Research the market</div>
+        <span class="az-tag">Chat &middot; Opus &middot; Web search</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          For this one she switches the model to <strong>Opus</strong> &mdash; she
+          wants careful synthesis, not speed. Web search is enabled.
+        </p>
+        <p><strong>Prompt:</strong> &ldquo;Research the slow-travel and bespoke-itinerary
+        market. Find size estimates, average customer spend, the three biggest incumbents,
+        and any recent shifts in 2025&ndash;26. Cite sources.&rdquo;</p>
+        <p>
+          Claude returns a 1,200-word briefing with linked sources. Maya pushes back on
+          one of the numbers, asks for the original report, and Claude updates the
+          estimate.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">4</div>
+        <div class="az-title">Brand naming and visual identity</div>
+        <span class="az-tag">Chat &middot; Sonnet &middot; Artifacts</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya brainstorms taglines and asks Claude to mock up a one-page landing page.
+          Claude renders an interactive HTML Artifact in the side panel &mdash; she can
+          iterate live: &ldquo;make the hero quieter&rdquo;, &ldquo;swap to a serif&rdquo;,
+          &ldquo;reduce the orange&rdquo;. By the third round she has a landing page
+          she could ship.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">5</div>
+        <div class="az-title">Pitch deck for the cofounder conversation</div>
+        <span class="az-tag">Cowork &middot; Sonnet &middot; pptx Skill</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya opens the Claude desktop app, points Cowork at a folder called
+          <code>~/Atlas/decks</code>, and says: &ldquo;Build me a 10-slide deck for a
+          cofounder conversation &mdash; problem, insight, solution, market, traction
+          plan, ask. Use the brand colours in <code>brand.json</code>.&rdquo;
+        </p>
+        <p>
+          The <strong>pptx Skill</strong> triggers automatically. Claude reads the brand
+          file, builds the deck with proper layouts, drops it into the folder. Maya
+          double-clicks the file and opens it in Keynote.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">6</div>
+        <div class="az-title">User research synthesis</div>
+        <span class="az-tag">Cowork &middot; Opus &middot; docx Skill</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya has done seven half-hour customer interviews. She drops the transcripts
+          into the Cowork folder and asks: &ldquo;Read all seven transcripts, find the
+          three pain points that show up most often, and write a 4-page insights memo
+          as a Word document with quotes attributed by participant code.&rdquo;
+        </p>
+        <p>
+          The <strong>docx Skill</strong> handles the formatting; <strong>Opus</strong>
+          does the synthesis. Claude flags two patterns Maya hadn&rsquo;t noticed &mdash;
+          including one that changes her positioning.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">7</div>
+        <div class="az-title">Pricing model in a spreadsheet</div>
+        <span class="az-tag">Cowork &middot; Sonnet &middot; xlsx Skill</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          &ldquo;Build me an Excel pricing model with three tiers, monthly and annual
+          options, assumptions in a separate sheet, and a chart of projected MRR over
+          24 months at three growth rates.&rdquo; The <strong>xlsx Skill</strong>
+          builds the workbook with named ranges, formulas linking to the assumptions
+          sheet, and the chart already drawn.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">8</div>
+        <div class="az-title">First prototype in code</div>
+        <span class="az-tag">Code &middot; Sonnet &middot; Sub-agents</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Time to build something users can touch. Maya opens her terminal in the
+          <code>atlas-app</code> repo and runs <code>claude</code>.
+        </p>
+        <pre><span class="k">&gt;</span> scaffold a Next.js 14 app with a single &ldquo;new trip&rdquo;
+  form (destination, days, vibe). On submit, call an
+  /api/itinerary route that returns a fake JSON itinerary
+  for now. Use Tailwind. Add a vitest test for the route.</pre>
+        <p>
+          Claude reads the existing folder, picks the right scaffold, makes the files,
+          runs the tests. Maya reviews the diff, accepts, and commits.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">9</div>
+        <div class="az-title">Connect Notion for the content library</div>
+        <span class="az-tag">Chat &middot; Connectors</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya keeps her city guides in Notion. She enables the Notion connector and
+          asks: &ldquo;Pull every page in the &ldquo;Cities&rdquo; database tagged
+          &ldquo;published&rdquo; and check that each has a hero image, an intro, and
+          at least 5 places.&rdquo; Claude lists 14 pages that are missing one or more
+          fields, with links straight back to Notion.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">10</div>
+        <div class="az-title">Daily briefing while she travels</div>
+        <span class="az-tag">Dispatch &middot; Haiku &middot; Scheduled</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Maya&rsquo;s about to spend two weeks in Lisbon. She sets up a scheduled
+          Dispatch task: every weekday at 7am Lisbon time, check her email, Slack,
+          and a Linear board for anything tagged <em>urgent</em>, and text her a
+          5-line summary. The job runs on <strong>Haiku</strong> &mdash; fast and
+          cheap is perfect for a recurring 200-token job.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">11</div>
+        <div class="az-title">Customer support copy in three voices</div>
+        <span class="az-tag">Chat &middot; Memory &middot; Sonnet</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          After a few sessions, Memory has learned Maya&rsquo;s voice preferences:
+          &ldquo;calm prose, no exclamation marks, never use &lsquo;sorry for the
+          inconvenience&rsquo;&rdquo;. She asks Claude to draft 12 canned customer
+          support replies. They come back already in her voice &mdash; no rework needed.
+        </p>
+      </div></div>
+    </div>
+
+    <div class="az-item">
+      <div class="az-head" onclick="toggleAZ(this)">
+        <div class="az-step">12</div>
+        <div class="az-title">Soft-launch checklist and post-mortem template</div>
+        <span class="az-tag">Cowork &middot; Sonnet &middot; docx + xlsx</span>
+        <svg class="az-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+      <div class="az-body"><div class="az-body-inner">
+        <p>
+          Two days before launch, Maya asks Cowork to produce: a launch-day checklist
+          as a Word document, and a metrics-tracking spreadsheet with a tab for each
+          channel and a daily-totals tab that auto-aggregates. Both Skills fire. Both
+          files land in <code>~/Atlas/launch</code>.
+        </p>
+        <p>
+          The next morning Atlas goes live. Maya makes a small but real number of
+          sales. She closes her laptop and goes for a long walk &mdash; the kind her
+          product is supposed to help people take.
+        </p>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="pullbox moss">
+    <div class="label">The point of the story</div>
+    <p>
+      Maya never picked a tool because she &ldquo;had to use AI&rdquo;. She picked the
+      mode and model that matched each job. Sometimes that was Chat with Sonnet for ten
+      minutes. Sometimes it was Code with Opus all day. The skill isn&rsquo;t getting
+      Claude to do anything &mdash; it&rsquo;s knowing which door to walk through.
+    </p>
+  </div>
+
+</section>
+
+<!-- =============================================
+     TAB 7 — PROMPTING
+     ============================================= -->
+<section id="tab-prompting" class="tab-panel">
+
+  <span class="eyebrow">Chapter VII</span>
+  <h1>How to <em>prompt</em> Claude well.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    Anthropic has published more on prompting than almost anyone in the industry, and
+    the patterns travel surprisingly well across all three modes. Below: the handful
+    that change your output the most.
+  </p>
+
+  <h2 style="margin-top:36px">The five highest-leverage habits</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <span class="pill sienna">01</span>
+      <h3 style="margin-top:12px">Give Claude a role and a goal</h3>
+      <p style="font-size:14.5px; margin:0">
+        &ldquo;You are an editor reviewing a PhD thesis chapter. Your job is to flag
+        unclear arguments and weak transitions.&rdquo; A role + a goal beats a vague
+        instruction every time.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill moss">02</span>
+      <h3 style="margin-top:12px">Show, don&rsquo;t just tell</h3>
+      <p style="font-size:14.5px; margin:0">
+        One <em>example</em> of the output you want is worth ten sentences describing
+        it. Paste a good past version. Claude will match the shape.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill gold">03</span>
+      <h3 style="margin-top:12px">Use XML-style tags to separate sections</h3>
+      <p style="font-size:14.5px; margin:0">
+        Claude was trained to respect tags like <code>&lt;context&gt;</code>,
+        <code>&lt;instructions&gt;</code>, <code>&lt;example&gt;</code>. Wrapping long
+        inputs in tags genuinely improves parsing.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill plum">04</span>
+      <h3 style="margin-top:12px">Ask for reasoning before the answer</h3>
+      <p style="font-size:14.5px; margin:0">
+        For tough problems: &ldquo;Think step by step in <code>&lt;thinking&gt;</code>
+        tags first, then give your final answer in <code>&lt;answer&gt;</code> tags.&rdquo;
+        Spelling it out improves correctness.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill teal">05</span>
+      <h3 style="margin-top:12px">Constrain the output shape</h3>
+      <p style="font-size:14.5px; margin:0">
+        &ldquo;Reply in JSON.&rdquo; &ldquo;Exactly five bullets.&rdquo; &ldquo;Under
+        80 words.&rdquo; &ldquo;No preamble.&rdquo; Constraints are kindness &mdash;
+        they remove ambiguity.
+      </p>
+    </div>
+    <div class="card">
+      <span class="pill">06</span>
+      <h3 style="margin-top:12px">Iterate, don&rsquo;t restart</h3>
+      <p style="font-size:14.5px; margin:0">
+        If the first reply is 80% right, say &ldquo;close, but tighten the second
+        paragraph and remove the bulleted list.&rdquo; Claude is better at editing
+        than at re-rolling.
+      </p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>A before-and-after</h2>
+
+  <div class="grid-2">
+    <div class="card" style="border-color:#E8B8A8">
+      <h4 style="color:var(--sienna-deep)">Lazy prompt</h4>
+      <p style="font-family:'Geist Mono', monospace; font-size:13.5px; background:var(--bg-2); padding:14px; border-radius:8px;">
+        write something about our product
+      </p>
+      <p style="font-size:14px; margin:0">
+        Claude has to guess everything: tone, audience, length, format. You get
+        generic blog filler.
+      </p>
+    </div>
+    <div class="card" style="border-color:#BCC9B6">
+      <h4 style="color:var(--moss)">Better prompt</h4>
+      <p style="font-family:'Geist Mono', monospace; font-size:13.5px; background:var(--bg-2); padding:14px; border-radius:8px;">
+        You&rsquo;re a copywriter for &ldquo;Atlas&rdquo;, a slow-travel
+        planner.<br><br>
+        Write a 220-word homepage paragraph for first-time visitors who
+        feel burned out by optimisation culture. Calm, declarative, no
+        exclamation marks.<br><br>
+        Match the voice in &lt;example&gt;&hellip;&lt;/example&gt;.<br><br>
+        Output: one paragraph. No preamble.
+      </p>
+      <p style="font-size:14px; margin:0">
+        Role, audience, length, tone, format, an example. You get something
+        you can ship.
+      </p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>What <em>not</em> to do</h2>
+
+  <ul>
+    <li style="margin-bottom:8px"><strong>Don&rsquo;t apologise to Claude or beg it.</strong> &ldquo;Please, please try really hard&rdquo; wastes tokens. Just say what you want.</li>
+    <li style="margin-bottom:8px"><strong>Don&rsquo;t bury the ask in a wall of context.</strong> Put the request first. Put the context after, in tags.</li>
+    <li style="margin-bottom:8px"><strong>Don&rsquo;t use double-negatives.</strong> &ldquo;Don&rsquo;t not include the summary&rdquo; will be parsed wrong.</li>
+    <li style="margin-bottom:8px"><strong>Don&rsquo;t fight a bad reply with a longer prompt.</strong> Often a smaller, sharper prompt does better than a longer, more elaborate one.</li>
+    <li><strong>Don&rsquo;t skip iteration.</strong> The first response is a draft &mdash; nudge it. Claude is exceptional at responding to specific feedback.</li>
+  </ul>
+
+  <div class="pullbox">
+    <div class="label">Going deeper</div>
+    <p>
+      Anthropic maintains a free, thorough Prompt Engineering guide at
+      <code>docs.claude.com</code>. If you write prompts professionally &mdash; for an
+      app, an agent, a workflow &mdash; it&rsquo;s worth a read end to end.
+    </p>
+  </div>
+
+</section>
+
+<!-- =============================================
+     TAB 8 — PLANS & COSTS
+     ============================================= -->
+<section id="tab-plans" class="tab-panel">
+
+  <span class="eyebrow">Chapter VIII</span>
+  <h1>Plans, prices, and <em>when</em> to upgrade.</h1>
+  <p class="lede" style="font-family:'Newsreader',serif; font-size:20px; line-height:1.55; color:var(--ink-2); max-width:62ch;">
+    Claude has two pricing tracks: <strong>flat-rate plans</strong> (you pay monthly
+    and use the apps) and <strong>API usage</strong> (you pay per token, for building
+    things). Most people only need the plans. Developers pay both.
+  </p>
+
+  <h2 style="margin-top:36px">The plans</h2>
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Plan</th>
+        <th>Price (USD/mo)</th>
+        <th>What you get</th>
+        <th>Best for</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Free</strong></td>
+        <td>$0</td>
+        <td>Chat with Sonnet, limited daily messages, file uploads. No Cowork.</td>
+        <td>Trying Claude out, casual use.</td>
+      </tr>
+      <tr>
+        <td><strong>Pro</strong></td>
+        <td>$20</td>
+        <td>5&times; more usage, Opus access, Cowork mode, Dispatch, Projects, all Skills, all connectors.</td>
+        <td>Anyone who uses Claude more than a few times a week.</td>
+      </tr>
+      <tr>
+        <td><strong>Max</strong></td>
+        <td>$100&ndash;$200</td>
+        <td>Much higher usage caps, priority access during peak hours, early features.</td>
+        <td>Heavy users, agentic workflows, long Cowork sessions.</td>
+      </tr>
+      <tr>
+        <td><strong>Team</strong></td>
+        <td>From ~$30/seat</td>
+        <td>Everything in Pro plus shared Projects, central billing, basic admin.</td>
+        <td>Small teams (2&ndash;50 people).</td>
+      </tr>
+      <tr>
+        <td><strong>Enterprise</strong></td>
+        <td>Custom</td>
+        <td>SSO, audit logs, role-based access, data-residency controls, expanded context.</td>
+        <td>Large organisations with compliance needs.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:13.5px; color:var(--muted)">
+    Pricing as of May 2026; Anthropic adjusts plans regularly &mdash; always check
+    <code>claude.com</code> for the current rates.
+  </p>
+
+  <div class="rule"></div>
+
+  <h2>API pricing &mdash; what developers actually pay</h2>
+  <p>
+    When you call Claude from your own code, you pay per <em>million tokens</em>
+    of input and output, and you pay separately for each model. As a rough guide
+    in mid-2026:
+  </p>
+
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>Input ($/M tokens)</th>
+        <th>Output ($/M tokens)</th>
+        <th>Where it shines</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Opus 4.6</strong></td><td>~$15</td><td>~$75</td><td>Hard reasoning, long agents</td></tr>
+      <tr><td><strong>Sonnet 4.6</strong></td><td>~$3</td><td>~$15</td><td>Almost everything else</td></tr>
+      <tr><td><strong>Haiku 4.5</strong></td><td>~$0.80</td><td>~$4</td><td>High-volume / low-latency</td></tr>
+    </tbody>
+  </table>
+
+  <p style="font-size:13.5px; color:var(--muted)">
+    Output tokens are typically 4&ndash;5&times; more expensive than input tokens.
+    Many production apps spend more on output than input, even though they read
+    much more than they write.
+  </p>
+
+  <div class="pullbox gold">
+    <div class="label">A worked cost example</div>
+    <p>
+      You build a customer-support agent on <strong>Haiku</strong>. Each ticket
+      consumes ~2,000 input tokens (the ticket + history) and produces ~300 output
+      tokens (the reply). That&rsquo;s roughly <code>(0.002 &times; $0.80) +
+      (0.0003 &times; $4)</code> = <strong>~$0.0028 per ticket</strong>. At
+      10,000 tickets a month, that&rsquo;s about <strong>$28</strong>. Switching
+      to Sonnet would multiply that by ~4&times;.
+    </p>
+  </div>
+
+  <h3 style="margin-top:32px">Three habits that cut API spend</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4 style="color:var(--moss)">Cache prompts</h4>
+      <p style="font-size:14px; margin:0">
+        Anthropic offers <strong>prompt caching</strong> &mdash; reuse long static
+        prefixes (system prompts, big reference docs) at a tiny fraction of normal
+        input cost.
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--sienna-deep)">Use the right tier</h4>
+      <p style="font-size:14px; margin:0">
+        Don&rsquo;t reach for Opus when Sonnet would do, or Sonnet when Haiku would.
+        The cost gaps are an order of magnitude.
+      </p>
+    </div>
+    <div class="card">
+      <h4 style="color:var(--teal)">Limit output</h4>
+      <p style="font-size:14px; margin:0">
+        Set <code>max_tokens</code> deliberately. Telling Claude to be concise
+        saves real money on every call.
+      </p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>When to upgrade &mdash; a simple ladder</h2>
+  <ol>
+    <li style="margin-bottom:8px"><strong>Free</strong> &rarr; <strong>Pro</strong> the day you hit the message cap twice in a week, or the first time you wish you had Cowork.</li>
+    <li style="margin-bottom:8px"><strong>Pro</strong> &rarr; <strong>Max</strong> when Pro&rsquo;s usage caps start interrupting work, or when you&rsquo;re running long Cowork tasks daily.</li>
+    <li style="margin-bottom:8px"><strong>Pro</strong> &rarr; <strong>Team</strong> as soon as more than one person wants to share Project Knowledge or co-edit instructions.</li>
+    <li><strong>Team</strong> &rarr; <strong>Enterprise</strong> when compliance, SSO, or admin controls become non-negotiable.</li>
+  </ol>
+
+  <div class="pullbox plum">
+    <div class="label">A final word</div>
+    <p>
+      Claude is a tool that rewards <em>thinking clearly about what you want</em>.
+      The model is doing impressive things on its own, but the people who get the
+      most out of it are the ones who treat it like a smart, careful colleague
+      &mdash; not a search box. Pick the right door, write the prompt you&rsquo;d
+      write for a human, and iterate.
+    </p>
+    <p>
+      Good luck building.
+    </p>
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  <div><em>The Claude Guide</em> &middot; AI Learning Series #09 &middot; May 2026</div>
+  <div>Crafted with intent &middot; one of nine.</div>
+</footer>
+
+<script>
+  /* Main tab switching */
+  function switchTab(id) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('tab-' + id);
+    const btn   = document.querySelector('.tab-btn[data-tab="' + id + '"]');
+    if (panel) panel.classList.add('active');
+    if (btn)   btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* Sub-tab switching (scoped to whichever tab the button lives in) */
+  function switchSub(id) {
+    const btn = document.querySelector('.sub-tab-btn[data-sub="' + id + '"]');
+    if (!btn) return;
+    const group = btn.closest('.tab-panel');
+    if (!group) return;
+    group.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+    group.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = group.querySelector('#sub-' + id);
+    if (panel) panel.classList.add('active');
+    btn.classList.add('active');
+  }
+
+  /* Accordion */
+  function toggleAZ(headEl) {
+    const item = headEl.parentElement;
+    item.classList.toggle('open');
+  }
+
+  /* Wire up buttons */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchSub(btn.dataset.sub));
+  });
+</script>
+
+</body>
+</html>
